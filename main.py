@@ -7,6 +7,7 @@ def load_data():
     data = yf.download("^GSPC", start="2000-01-01", end="2025-01-01")
     data = data[['Close']]
     data.rename(columns={'Close': 'price'}, inplace=True)
+    data = data.dropna()
     return data
 
 
@@ -22,6 +23,7 @@ def calculate_rsi(data,rsi_period=14):
 
     rs = avg_gain / avg_loss
     df['RSI'] = 100 - (100 / (1 + rs))
+    df = df.dropna()
     return df
 
 def rsi_strategy(data, buy_threshold=30, sell_threshold=70):
@@ -35,14 +37,36 @@ def rsi_strategy(data, buy_threshold=30, sell_threshold=70):
 
     return df
 
+def bollinger_bands(data,window=20,num_std=2):
+    df = data.copy()
+    df['MA'] =df['price'].rolling(window).mean()
+    df['STD'] =df['price'].rolling(window).std()
+
+    df['Upper_Band'] = df['MA']+(df['STD'] *num_std)
+    df['Lower_Band'] = df['MA']-(df['STD'] *num_std)
+    df = df.dropna()
+    
+    return df
+
+def bollinger_strategy(data):
+    df = data.copy()
+    df = df.dropna()
+    df['signal']=0
+    
+    df.loc[df['price']<df['Lower_Band'],'signal'] = 1
+    df.loc[df['price']>df['Upper_Band'],'signal'] = -1
+    
+    return df
+
 def ma_crossover(data,short=20,long=50):
-    data['MA_short'] = data['price'].rolling(20).mean()
-    data['MA_long'] = data['price'].rolling(50).mean()
-    data['signal'] = 0
-    data = data.dropna()
-    data.loc[data['MA_short']>data['MA_long'],'signal'] = 1
-    data.loc[data['MA_short']<data['MA_long'],'signal'] = -1
-    return data
+    df = data.copy()
+    df['MA_short'] = df['price'].rolling(20).mean()
+    df['MA_long'] = df['price'].rolling(50).mean()
+    df['signal'] = 0
+    df = df.dropna()
+    df.loc[df['MA_short']>df['MA_long'],'signal'] = 1
+    df.loc[df['MA_short']<df['MA_long'],'signal'] = -1
+    return df
 
 
 
