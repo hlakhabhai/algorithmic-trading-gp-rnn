@@ -29,8 +29,8 @@ def bollinger_bands(data,window=20,num_std=2):
 
 def ma_crossover(data,short=20,long=50):
     df = data.copy()
-    df['MA_short'] = df['price'].rolling(20).mean()
-    df['MA_long'] = df['price'].rolling(50).mean()
+    df['MA_short'] = df['price'].rolling(short).mean()
+    df['MA_long'] = df['price'].rolling(long).mean()
     df['signal'] = 0
     df = df.dropna()
     df.loc[df['MA_short']>df['MA_long'],'signal'] = 1
