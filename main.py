@@ -24,8 +24,8 @@ def run_ma_strategy():
     print(f"MA Backtest complete, portfolio has {len(portfolio_values_ma)} daily values\n")
 
 
-    print(f"First 5 portfolio values:{portfolio_values_ma[:5]}")
-    print(f"Last 5 portfolio values:{portfolio_values_ma[-5:]}\n")
+    #print(f"First 5 portfolio values:{portfolio_values_ma[:5]}")
+    #print(f"Last 5 portfolio values:{portfolio_values_ma[-5:]}\n")
 
     analyse_performance(portfolio_values_ma,data_ma)
     print()
@@ -40,7 +40,7 @@ def run_rsi_strategy():
     data_rsi = calculate_rsi(data_rsi)
     data_rsi = rsi_strategy(data_rsi)
 
-    print(data_rsi[['price', 'RSI', 'signal']].tail(10))
+    #print(data_rsi[['price', 'RSI', 'signal']].tail(10))
     portfolio_values_rsi = backtest(data_rsi)
 
     analyse_performance(portfolio_values_rsi, data)
@@ -51,7 +51,7 @@ def run_bollinger_strategy():
     data_bb = bollinger_bands(data)
     data_bb = bollinger_strategy(data_bb)
 
-    print(data_bb[['price', 'Upper_Band', 'Lower_Band', 'signal']].tail(10))
+    #print(data_bb[['price', 'Upper_Band', 'Lower_Band', 'signal']].tail(10))
 
     portfolio_values_bb = backtest(data_bb)
 
