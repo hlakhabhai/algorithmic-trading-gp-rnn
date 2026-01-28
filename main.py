@@ -5,7 +5,8 @@ from data.loader import load_data
 from strategies.strategies import rsi_strategy, bollinger_strategy, random_strategy
 from backtesting.engine import backtest
 from strategies.indicators import calculate_rsi, bollinger_bands, ma_crossover
-from evaluation.analysis import analyse_performance
+from evaluation.analysis import analyse_performance, get_performance_metrics
+from evaluation.statistics import statistical_significance_test, compare_strategy_to_random
 from visualisation.plots import plot_stock_moving_averages
 
 
@@ -32,6 +33,7 @@ def run_ma_strategy():
     print("Generating plots:")
 
     plot_stock_moving_averages(data_ma)
+    return portfolio_values_ma, data_ma
 
 
 def run_rsi_strategy():
@@ -44,6 +46,7 @@ def run_rsi_strategy():
     portfolio_values_rsi = backtest(data_rsi)
 
     analyse_performance(portfolio_values_rsi, data)
+    return portfolio_values_rsi, data_rsi
 
 def run_bollinger_strategy():
     data = load_data()
@@ -56,10 +59,17 @@ def run_bollinger_strategy():
     portfolio_values_bb = backtest(data_bb)
 
     analyse_performance(portfolio_values_bb, data_bb)
+    return portfolio_values_bb, data_bb
 
 
 
 if __name__ == "__main__":
-    run_ma_strategy()
-    run_rsi_strategy()
-    run_bollinger_strategy()
+    #run_ma_strategy()
+    #run_rsi_strategy()
+    portfolio_values_bb, data_bb = run_bollinger_strategy()
+    portfolio_values_ma, data_ma = run_ma_strategy()
+    portfolio_values_rsi, data_rsi = run_rsi_strategy()
+    data = load_data()
+    total_returns_random, sharpe_ratios_random = statistical_significance_test(data)
+
+
