@@ -2,13 +2,16 @@ import yfinance as yf
 import matplotlib.pyplot as plt
 import numpy as np
 from data.loader import load_data
+from strategies.gp_strategy import run_gp_strategy
 from strategies.strategies import rsi_strategy, bollinger_strategy, random_strategy, basic_bollinger_rsi_hybrid
+from features.gp_features import prepare_features, train_test_split, scale_features
 from backtesting.engine import backtest
 from strategies.indicators import calculate_rsi, bollinger_bands, ma_crossover
 from evaluation.analysis import analyse_performance, get_performance_metrics
-from evaluation.statistics import statistical_significance_test
-from visualisation.plots import plot_stock_moving_averages
+from evaluation.statistics import statistical_significance_test, aggregate_returns, test_gaussianity
+from visualisation.plots import plot_stock_moving_averages, plot_random_vs_strategy
 
+from time import perf_counter
 
 def run_ma_strategy(short=20,long=50):
     data = load_data()
@@ -75,14 +78,46 @@ def run_basic_bollinger_rsi_hybrid_strategy():
     return portfolio_values_hybrid, data_hybrid
 
 if __name__ == "__main__":
-    #run_ma_strategy()
-    #run_rsi_strategy()
-    #portfolio_values_bb, data_bb = run_bollinger_strategy()
+    '''
+    portfolio_values_bb, data_bb = run_bollinger_strategy()
     portfolio_values_ma, data_ma = run_ma_strategy(50,200)
     #portfolio_values_rsi, data_rsi = run_rsi_strategy()
 
     #portfolio_values_hybrid, data_hybrid = run_basic_bollinger_rsi_hybrid_strategy()
     #data = load_data()
     #total_returns_random, sharpe_ratios_random = statistical_significance_test(data)
+    random_returns, random_sharpe_ratios, p_values = statistical_significance_test(data_ma, portfolio_values_ma)
+    print(f"Empirical p-values: {p_values}")
 
+    strategy_total_return = get_performance_metrics(portfolio_values_ma)["Total Return"]
+    plot_random_vs_strategy(random_returns, strategy_total_return, title="Total Return: Random vs MA Strategy", xlabel="Total Return")
+
+    # weekly_returns = aggregate_returns(portfolio_values_ma, frequency='W')
+    # stat, p_value, conclusion = test_gaussianity(weekly_returns)
+    # print(f"Weekly returns Gaussianity:{conclusion},p-value:{p_value:.3f}")
+
+    monthly_returns = aggregate_returns(portfolio_values_ma, frequency='M')
+    stat, p_value, conclusion = test_gaussianity(monthly_returns)
+    print(f"Monthly returns Gaussianity:{conclusion},p-value:{p_value:.7f}")
+
+    # portfolio_values_gp, data_gp, gp_model = run_gp()
+    '''
+    start = perf_counter()
+
+    X,y,indices = prepare_features(load_data())
+    print(X.shape)
+    print(y.shape)
+    print(np.isnan(X).sum())
+    print(np.isnan(y).sum())
+    X_train, X_test, y_train, y_test, indices_train, indices_test = train_test_split(X,y,indices)
+    print(X_train.shape, X_test.shape)
+    print(y_train.shape, y_test.shape)
+    print(np.mean(y_train), np.std(y_train))
+    X_train_scaled, X_test_scaled, scaler = scale_features(X_train, X_test)
+    print(X_train_scaled.shape, X_test_scaled.shape)
+
+    portfolio_values_gp, data_gp, gp_model = run_gp_strategy(load_data())
+
+    end = perf_counter()
+    print(f"GP strategy execution time: {end - start:.2f} seconds")
 
