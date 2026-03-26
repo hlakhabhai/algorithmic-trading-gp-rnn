@@ -65,4 +65,11 @@ def analyse_performance(portfolio_values,data,start_date=None,end_date=None):
     print(f"Sharpe Ratio:{sharpe_ratio:.2f}")
 
 
+def compare_to_benchmark(portfolio_values, data):
+    benchmark_return =(data['price'].iloc[-1]/ data['price'].iloc[0])-1
+    strategy_return = get_performance_metrics(portfolio_values)["Total Return"]
+
+    print(f"Strategy Total Return: {strategy_return:.2%}")
+    print(f"Buy-Hold Return:       {benchmark_return:.2%}")
+    print(f"Alpha:                 {strategy_return-benchmark_return: .2%}")
 
