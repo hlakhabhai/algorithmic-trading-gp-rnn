@@ -122,10 +122,13 @@ def run_gp_strategy(data):
         plot_strategy_returns(portfolio_values,title=f"GP {label} Strategy Returns")
         results[label] = portfolio_values
 
-    cumulative_market = np.cumsum(y_test)
+    market_returns = np.exp(y_test) - 1
+    
+    cumulative_market = (1 + market_returns).cumprod()
     for label,y_pred,y_std,signals in [
         ("RBF",y_pred_rbf, y_std_rbf, signals_rbf),
         ("Matern ",y_pred_matern, y_std_matern,signals_matern)]:
-        cumulative_strategy = np.cumsum(signals* y_test)
+        strategy_returns = signals * market_returns
+        cumulative_strategy = (1 + strategy_returns).cumprod()
         plot_gp_strategy(indices_test,y_test,y_pred, y_std,cumulative_market,cumulative_strategy,label=label)
     return results, gpr_rbf, gpr_matern, gpc_rbf, gpc_matern
