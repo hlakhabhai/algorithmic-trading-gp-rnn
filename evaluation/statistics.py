@@ -76,7 +76,6 @@ def check_gaussianity_all_frequencies(portfolio_values, alpha=0.05):
         print("\n- All frequencies Non-Gaussian.")
         print("- CLT aggregation did not produce Gaussian returns.")
         print("- Parametric tests (t-test) are invalid.")
-        print("- Non-parametric tests required (Mann-Whitney U).")
     else:
         gaussian_freqs = [k for k, v in results.items() if v == "Gaussian"]
         print(f"\n- Gaussian at: {gaussian_freqs}.")

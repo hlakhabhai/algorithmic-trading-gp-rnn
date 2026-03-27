@@ -74,7 +74,10 @@ def run_classification(label,train_function, X_train_scaled, X_test_scaled, y_cl
 
 
 def run_gp_strategy(data):
-
+    """
+    Runs all four GP strategy variants, RBF & Matern, Regression & Classification
+    Returns the backtested portfolio values and trained models of each variant.
+    """
     data = data.copy()
     X, y, y_class, indices = prepare_features(data)
     print("Feature matrix shape:", X.shape)
